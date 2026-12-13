@@ -22,9 +22,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Runs on a real emulator/device with the network switched off before the test starts.
- * It checks the three things that matter: the page opens, his lessons are there, and a
- * recording actually plays (currentTime advances on the audio element the page creates).
+ * Runs on an emulator with the network switched off. It checks the three things that matter:
+ * the page opens from the APK, his lessons are there and reachable, and a recording plays
+ * (the audio element the page itself creates moves its currentTime forward).
  */
 @RunWith(AndroidJUnit4.class)
 public class OfflineSmokeTest {
@@ -62,6 +62,14 @@ public class OfflineSmokeTest {
         }
     }
 
+    private static double evalDouble(WebView webView, String js) throws Exception {
+        try {
+            return Double.parseDouble(stripQuotes(eval(webView, js)));
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
     private void screenshot(String name) {
         try {
             Bitmap bitmap = InstrumentationRegistry.getInstrumentation()
@@ -92,7 +100,7 @@ public class OfflineSmokeTest {
         WebView webView = activity.getWebView();
         assertNotNull(webView);
 
-        // 1. the page opens and renders his sentence tables
+        // 1. the page opens from the APK and renders his sentence tables
         int rows = -1;
         for (int i = 0; i < 60 && rows < 100; i++) {
             SystemClock.sleep(500);
@@ -110,7 +118,26 @@ public class OfflineSmokeTest {
         assertTrue("topic cards, got " + cards, cards >= 1);
         screenshot("app-01-start");
 
-        // 2. the real play button of the first row plays a bundled recording
+        // 2. tapping the topic really opens the lesson view
+        int opened = evalInt(webView, "(function(){var b=document.getElementById('openlesson');"
+                + "if(!b)return 0;b.click();return 1;})()");
+        assertEquals("topic card found and pressed", 1, opened);
+        double firstRowHeight = 0;
+        for (int i = 0; i < 40 && firstRowHeight <= 0; i++) {
+            SystemClock.sleep(250);
+            firstRowHeight = evalDouble(webView,
+                    "document.getElementById('s1').getBoundingClientRect().height");
+        }
+        assertTrue("first lesson row visible, height " + firstRowHeight, firstRowHeight > 10);
+        assertEquals("home view hidden after opening the topic", "true",
+                stripQuotes(eval(webView, "String(document.getElementById('home').hidden)")));
+
+        eval(webView, "(function(){var el=document.getElementById('s1');"
+                + "if(el)el.scrollIntoView({block:'center'});return 1;})()");
+        SystemClock.sleep(1500);
+        screenshot("app-02-lessons");
+
+        // 3. the real play button of the first row plays a bundled recording
         eval(webView, "(function(){window.__probe=[];var O=window.Audio;"
                 + "window.Audio=function(){var el=new O(arguments[0]);window.__probe.push(el);return el;};"
                 + "window.Audio.prototype=O.prototype;return 1;})()");
@@ -140,12 +167,7 @@ public class OfflineSmokeTest {
         assertTrue("audio duration, got " + duration, duration > 0.2);
         assertTrue("audio currentTime advanced, got " + currentTime, currentTime > 0.1);
         assertEquals("audio element was playing", 0, paused);
-
-        // 3. evidence shot of the lesson list itself
-        eval(webView, "(function(){var el=document.getElementById('s1');"
-                + "if(el)el.scrollIntoView({block:'center'});return 1;})()");
-        SystemClock.sleep(1500);
-        screenshot("app-02-lessons");
+        screenshot("app-03-playing");
 
         scenario.close();
     }
