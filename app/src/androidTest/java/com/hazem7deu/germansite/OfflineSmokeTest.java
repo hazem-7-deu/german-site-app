@@ -78,15 +78,16 @@ public class OfflineSmokeTest {
                 return;
             }
             File dir = InstrumentationRegistry.getInstrumentation()
-                    .getTargetContext().getExternalFilesDir(null);
+                    .getTargetContext().getFilesDir();
             if (dir == null) {
                 return;
             }
             FileOutputStream out = new FileOutputStream(new File(dir, name + ".png"));
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
             out.close();
-        } catch (Exception ignored) {
+        } catch (Exception e) {
             // evidence only, never fails the test
+            System.out.println("screenshot " + name + " failed: " + e);
         }
     }
 

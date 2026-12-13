@@ -12,7 +12,8 @@ adb shell dumpsys package com.hazem7deu.germansite | grep -i "permission.INTERNE
 
 adb install -r out/german-site-app-1.0.apk
 adb shell am start -W -n com.hazem7deu.germansite/.MainActivity
-sleep 15
+# the first WebView cold start on a software-rendered emulator is slow; give the page time to paint
+sleep 35
 adb exec-out screencap -p > emulator-launch.png
 
 # The APK installed above was built in the build job with that runner's debug keystore; the test
@@ -22,5 +23,8 @@ adb uninstall com.hazem7deu.germansite || true
 
 gradle :app:connectedDebugAndroidTest --no-daemon --stacktrace
 
-adb pull /sdcard/Android/data/com.hazem7deu.germansite/files/. ./screenshots/ || true
+mkdir -p screenshots
+for f in app-01-start app-02-lessons app-03-playing; do
+  adb exec-out run-as com.hazem7deu.germansite cat "files/$f.png" > "screenshots/$f.png" 2>/dev/null || true
+done
 ls -l screenshots || true
