@@ -15,6 +15,11 @@ adb shell am start -W -n com.hazem7deu.germansite/.MainActivity
 sleep 15
 adb exec-out screencap -p > emulator-launch.png
 
+# The APK installed above was built in the build job with that runner's debug keystore; the test
+# run builds its own APK with this runner's keystore, so remove the first one to avoid a
+# signature clash (INSTALL_FAILED_UPDATE_INCOMPATIBLE).
+adb uninstall com.hazem7deu.germansite || true
+
 gradle :app:connectedDebugAndroidTest --no-daemon --stacktrace
 
 adb pull /sdcard/Android/data/com.hazem7deu.germansite/files/. ./screenshots/ || true
