@@ -5,6 +5,7 @@ the same page, the same order, the same design, with all 1149 recordings bundled
 works with no internet.
 
 **Download:** [german-site-app-1.0.apk](https://github.com/hazem-7-deu/german-site-app/releases/latest/download/german-site-app-1.0.apk)
+(42 MB, Android 5.0 or newer; built and checked on Android 14)
 
 ## What is inside
 

@@ -1,7 +1,11 @@
 Offline Android app of the German study site.
 
-- The same site, the same order, the same design: 562 sentences in 7 topic lists with the two recordings he chose for every sentence.
-- All 1149 recordings are inside the APK. No internet is used at all: the app does not even hold the Android internet permission.
-- Built from the site at hazem-7-deu/german-site (index.html + a/) with the Google Fonts import replaced by the bundled font files so the design looks the same offline.
+- Same site, same order, same design: 562 sentences in 7 topic lists, each with the two recordings he chose, plus the conversations and stories.
+- Every recording from the site's a/ folder (2,307 files) is inside the APK. The app asks for no permissions at all, including no internet permission, so it cannot go online even by accident.
+- Archivo Black and Inter are bundled, so the design looks the same offline instead of falling back to system fonts.
 
-Download german-site-app-1.0.apk below and open it on the phone to install (allow install from unknown apps for the browser or file manager you use).
+Install: download german-site-app-1.0.apk on the phone and open it. Android asks to allow installs from the app you downloaded it with (browser or file manager); allow it, then install. Needs Android 5.0 or newer; checked on Android 14.
+
+Not offline: tapping a word that is not in the site's built-in dictionary used Google Translate in the browser. In the app that tap shows the German word instead of a translation.
+
+Not included: the site's clips/, demos/, game/ and v2/ folders (video experiments and the alternate design), which are not part of the lessons.
